@@ -1,3 +1,4 @@
+name: chaskipe-demo
 services:
   api:
     build: ..

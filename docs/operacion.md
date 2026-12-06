@@ -87,7 +87,7 @@ $env:GRAFANA_ADMIN_PASSWORD = [guid]::NewGuid().ToString('N')
 $env:CHASKIPE_DEMO_JWT_SECRET = [guid]::NewGuid().ToString('N')+[guid]::NewGuid().ToString('N')
 $env:CHASKIPE_DEMO_PORT = '18080'
 $env:CHASKIPE_TARGET_FILE = './targets.ha.yml'
-$lab = @('compose','-p','chaskipe-rubrica','-f','ops/compose.yml','-f','ops/compose.demo.yml','--profile','ha','--profile','backup')
+$lab = @('compose','-p','chaskipe-demo','-f','ops/compose.yml','-f','ops/compose.demo.yml','--profile','ha','--profile','backup')
 docker @lab up -d --build --wait
 ```
 
