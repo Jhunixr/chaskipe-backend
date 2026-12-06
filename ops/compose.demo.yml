@@ -1,0 +1,64 @@
+services:
+  api:
+    build: ..
+    ports: ["127.0.0.1:${CHASKIPE_DEMO_PORT:-8000}:8000"]
+    entrypoint: ["/bin/sh", "/ops/demo-start.sh"]
+    environment: &api_env
+      CHASKIPE_DATABASE_URL: postgresql://demo:demo@db:5432/chaskipe_demo
+      CHASKIPE_REQUIRE_DATABASE: "true"
+      CHASKIPE_SLOW_SECONDS: ${CHASKIPE_SLOW_SECONDS:-0.5}
+      CHASKIPE_SECRET_KEY: ${CHASKIPE_DEMO_JWT_SECRET:?Define CHASKIPE_DEMO_JWT_SECRET}
+    volumes: &api_volumes
+      - ./demo-start.sh:/ops/demo-start.sh:ro
+      - ./secrets/metrics-token:/run/secrets/metrics-token:ro
+      - demo-dataset:/app/data
+    healthcheck: &api_health
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+  api-replica:
+    profiles: ["ha"]
+    build: ..
+    entrypoint: ["/bin/sh", "/ops/demo-start.sh", "replica"]
+    environment: *api_env
+    volumes: *api_volumes
+    healthcheck: *api_health
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+  proxy:
+    profiles: ["ha"]
+    image: nginx:1.28.0-alpine
+    ports: ["127.0.0.1:${CHASKIPE_PROXY_PORT:-8001}:8080"]
+    volumes:
+      - ./nginx.demo.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      api-replica:
+        condition: service_healthy
+  db:
+    image: postgres:16
+    ports: ["127.0.0.1:${CHASKIPE_DEMO_DB_PORT:-15432}:5432"]
+    environment:
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: demo
+      POSTGRES_DB: chaskipe_demo
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demo -d chaskipe_demo"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+    volumes:
+      - demo-db:/var/lib/postgresql/data
+  backup:
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  demo-db:
+  demo-dataset:

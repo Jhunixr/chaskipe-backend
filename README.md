@@ -172,3 +172,8 @@ BD). `test_persistence.py` prueba ademas la integracion real si hay PostgreSQL
 - Ninguna sena sale validada (`validated: false` / `validada=false`): solo una
   revision con personas usuarias de LSP o interpretes lo cambia.
 - Las muestras del dataset son coordenadas de landmarks: **nunca video**.
+
+## Operación y demostración
+
+- [Monitoreo, incidentes y continuidad](docs/operacion.md)
+- [Integración de Flutter](docs/flutter-integration-handoff.md)

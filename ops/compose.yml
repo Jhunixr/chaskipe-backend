@@ -1,0 +1,50 @@
+services:
+  prometheus:
+    image: prom/prometheus:v3.5.1
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=7d", "--storage.tsdb.retention.size=512MB"]
+    ports: ["127.0.0.1:${CHASKIPE_PROM_PORT:-9090}:9090"]
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alerts.yml:/etc/prometheus/alerts.yml:ro
+      - ${CHASKIPE_TARGET_FILE:-./targets.local.yml}:/etc/prometheus/targets.yml:ro
+      - ./secrets/metrics-token:/run/secrets/metrics-token:ro
+      - prometheus-data:/prometheus
+    restart: unless-stopped
+  grafana:
+    image: grafana/grafana:12.1.1
+    ports: ["127.0.0.1:${CHASKIPE_GRAFANA_PORT:-3000}:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Define GRAFANA_ADMIN_PASSWORD}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    restart: unless-stopped
+  backup:
+    profiles: ["backup"]
+    image: postgres:16
+    user: postgres
+    env_file: .env.backup
+    entrypoint: ["bash", "/ops/backup-loop.sh"]
+    volumes:
+      - ./backup:/ops:ro
+      - ./secrets/pgpass:/run/secrets/pgpass-source:ro
+      - ${CHASKIPE_BACKUP_DIR:-./backups}:/backups
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    restart: unless-stopped
+  restore-drill:
+    profiles: ["restore"]
+    image: postgres:16
+    user: postgres
+    network_mode: none
+    entrypoint: ["bash", "/ops/restore-drill.sh"]
+    volumes:
+      - ./backup:/ops:ro
+      - ${CHASKIPE_BACKUP_DIR:-./backups}:/backups:ro
+volumes:
+  prometheus-data:
+  grafana-data:

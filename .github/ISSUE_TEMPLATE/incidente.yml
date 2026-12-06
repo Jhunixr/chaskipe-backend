@@ -1,0 +1,27 @@
+name: Incidente de servicio
+description: Registra una interrupción, degradación o prueba controlada de ChaskiPe.
+title: "[Incidente] "
+body:
+  - type: dropdown
+    id: service
+    attributes:
+      label: Servicio afectado
+      options: [FastAPI, PostgreSQL, Flutter, Infraestructura]
+    validations: {required: true}
+  - type: textarea
+    id: detection
+    attributes:
+      label: "Detección, descripción y evidencia"
+      description: "Hora y zona, entorno, alcance, enlace a la alerta o captura sin datos personales."
+    validations: {required: true}
+  - type: textarea
+    id: priority
+    attributes:
+      label: "Impacto, urgencia, prioridad y responsable"
+      description: "Justifica impacto y urgencia bajos, medios o altos. Indica P1–P4 y asigna el issue."
+    validations: {required: true}
+  - type: textarea
+    id: resolution
+    attributes:
+      label: "Diagnóstico, causa, solución y validación"
+      description: "Completa la línea de tiempo, evidencia de recuperación y estado final antes de cerrar."

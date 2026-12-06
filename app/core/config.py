@@ -55,6 +55,8 @@ class Settings(BaseSettings):
     # Si es True, el backend falla al arrancar si no hay base de datos.
     # En produccion es True salvo que se diga lo contrario.
     require_database: bool = False
+    metrics_token: str = ""
+    slow_seconds: float = 0.5
 
     # --- Autenticacion ---
     # Clave para firmar los JWT. En desarrollo, si no se define, se genera una
