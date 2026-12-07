@@ -57,6 +57,8 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    # La web puede leer el id de la peticion para reportar errores.
+    expose_headers=["X-Request-ID"],
 )
 
 

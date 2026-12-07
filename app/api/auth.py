@@ -39,7 +39,7 @@ def login(data: LoginRequest) -> AuthResponse:
     if user is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Correo o contrasena incorrectos.",
+            detail="Correo o contraseña incorrectos.",
             headers={"WWW-Authenticate": "Bearer"},
         )
     return AuthResponse(access_token=create_access_token(user.id), user=user)

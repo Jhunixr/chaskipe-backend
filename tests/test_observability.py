@@ -20,9 +20,10 @@ def test_metrics_auth_events_and_openapi(monkeypatch, caplog):
     app.openapi_schema = None
     observability.install_observability(app)
     with TestClient(app) as client, caplog.at_level(logging.INFO, "chaskipe.events"):
-        assert client.get("/example/private-value?token=private-token").json() == {
-            "item": "private-value"
-        }
+        example = client.get("/example/private-value?token=private-token")
+        assert example.json() == {"item": "private-value"}
+        request_id = example.headers["x-request-id"]
+        assert len(request_id) == 32
         assert client.get("/does-not-exist").status_code == 404
         assert client.get("/ops/metrics").status_code == 401
         response = client.get("/ops/metrics", headers={"Authorization": "Bearer test-only"})
@@ -35,7 +36,10 @@ def test_metrics_auth_events_and_openapi(monkeypatch, caplog):
     records = [record.message for record in caplog.records if record.name == "chaskipe.events"]
     events = [json.loads(message) for message in records]
     assert {event["level"] for event in events} == {"INFO", "WARNING", "ERROR"}
-    assert any(event.get("route") == "/example/{item}" for event in events)
+    assert any(
+        event.get("route") == "/example/{item}" and event.get("request_id") == request_id
+        for event in events
+    )
     assert all("private-value" not in message and "private-token" not in message for message in records)
 
 

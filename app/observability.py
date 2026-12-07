@@ -97,11 +97,17 @@ class ObserveRequests:
         status = 500
         failed = False
         started = perf_counter()
+        request_id = uuid4().hex
 
         async def observe_response(message: Message) -> None:
             nonlocal status
             if message["type"] == "http.response.start":
                 status = message["status"]
+                # El mismo id va al log y a la respuesta: asi un error visto
+                # en la app se encuentra en el log de la API.
+                headers = list(message.get("headers", []))
+                headers.append((b"x-request-id", request_id.encode("ascii")))
+                message = {**message, "headers": headers}
             await send(message)
 
         try:
@@ -118,7 +124,7 @@ class ObserveRequests:
             elif status >= 400 or elapsed >= self.slow_seconds:
                 level = logging.WARNING
             route = getattr(scope.get("route"), "path", None)
-            log_event(level, "http_request", request_id=uuid4().hex,
+            log_event(level, "http_request", request_id=request_id,
                       route=route, status=status, duration_ms=round(elapsed * 1000, 2))
 
 
