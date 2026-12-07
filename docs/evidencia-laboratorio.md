@@ -19,9 +19,9 @@ datos exclusivos del laboratorio. La rama base coincide con GitHub en
 
 - Vincular la lista oficial de observaciones APF3 con sus correcciones.
 - Repetir el flujo con Flutter y capturar el dashboard, el log y la alerta en vivo.
-- Configurar el tablero de GitHub que incluya los dos repositorios.
-- Publicar el Issue del simulacro. La revisión automática rechazó la
-  publicación del primer borrador en GitHub; el texto revisable está abajo.
+- Configurar el tablero (Project) de GitHub con los Issues registrados.
+- Los incidentes ya están publicados en los Issues de `app-chaskipe`
+  (registro único para backend y app); ver [el informe](informe-expo.md).
 - Validar backup, restauración aislada y medidas de redundancia con el
   responsable de la VPS. La prueba local solo cubrió la pérdida de una API.
 - Capturar las imágenes de los escenarios con la hora visible. Los
