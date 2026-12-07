@@ -1,0 +1,2 @@
+# Reemplazar con el nombre DNS privado de la API en la red Docker de Dokploy.
+- targets: ["api-interna:8000"]

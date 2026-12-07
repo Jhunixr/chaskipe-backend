@@ -1,0 +1,53 @@
+groups:
+  - name: chaskipe
+    rules:
+      - alert: ApiNoDisponible
+        expr: max(up{job="chaskipe-api"}) == 0 or absent(up{job="chaskipe-api"})
+        for: 1m
+        labels: {severity: critical}
+      - alert: ApiInstanciaNoDisponible
+        expr: (up{job="chaskipe-api"} == 0) and on() (max(up{job="chaskipe-api"}) == 1)
+        for: 1m
+        labels: {severity: warning}
+      - alert: PostgresNoDisponible
+        expr: chaskipe_postgres_up == 0
+        for: 1m
+        labels: {severity: critical}
+      - alert: LatenciaAlta
+        expr: |
+          (histogram_quantile(0.95, sum by (le) (rate(chaskipe_http_request_duration_seconds_bucket[5m]))) > 0.5
+           and histogram_quantile(0.95, sum by (le) (rate(chaskipe_http_request_duration_seconds_bucket[5m]))) <= 2)
+          and sum(increase(chaskipe_http_request_duration_seconds_count[5m])) >= 20
+        for: 2m
+        labels: {severity: warning}
+      - alert: LatenciaCritica
+        expr: histogram_quantile(0.95, sum by (le) (rate(chaskipe_http_request_duration_seconds_bucket[5m]))) > 2 and sum(increase(chaskipe_http_request_duration_seconds_count[5m])) >= 20
+        for: 2m
+        labels: {severity: critical}
+      - alert: ErroresHttpEnAumento
+        expr: |
+          (sum(rate(chaskipe_http_requests_total{status=~"5.."}[5m])) / sum(rate(chaskipe_http_requests_total[5m])) > 0.01
+           and sum(rate(chaskipe_http_requests_total{status=~"5.."}[5m])) / sum(rate(chaskipe_http_requests_total[5m])) <= 0.02)
+          and sum(increase(chaskipe_http_requests_total[5m])) >= 20
+        for: 2m
+        labels: {severity: warning}
+      - alert: ErroresHttpAltos
+        expr: sum(rate(chaskipe_http_requests_total{status=~"5.."}[5m])) / sum(rate(chaskipe_http_requests_total[5m])) > 0.02 and sum(increase(chaskipe_http_requests_total[5m])) >= 20
+        for: 2m
+        labels: {severity: critical}
+      - alert: CpuProcesoAlta
+        expr: rate(chaskipe_process_cpu_seconds_total[5m]) > 0.8 <= 0.95
+        for: 5m
+        labels: {severity: warning}
+      - alert: CpuProcesoCritica
+        expr: rate(chaskipe_process_cpu_seconds_total[5m]) > 0.95
+        for: 5m
+        labels: {severity: critical}
+      - alert: MemoriaProcesoAlta
+        expr: chaskipe_process_resident_bytes > 268435456 <= 402653184
+        for: 5m
+        labels: {severity: warning}
+      - alert: MemoriaProcesoCritica
+        expr: chaskipe_process_resident_bytes > 402653184
+        for: 5m
+        labels: {severity: critical}

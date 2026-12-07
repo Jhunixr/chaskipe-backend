@@ -19,5 +19,5 @@ def list_signs() -> list[Sign]:
 def get_sign(label: str) -> Sign:
     sign = get_repository().get_sign(label.upper())
     if sign is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Sena no encontrada")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Seña no encontrada")
     return sign

@@ -1,0 +1,10 @@
+services:
+  locust:
+    image: locustio/locust:2.47.0
+    ports: ["127.0.0.1:19389:8089"]
+    command: ["-f", "/mnt/locust/locustfile.py", "--host", "http://proxy:8080"]
+    volumes:
+      - ./load:/mnt/locust:ro
+    depends_on:
+      proxy:
+        condition: service_started

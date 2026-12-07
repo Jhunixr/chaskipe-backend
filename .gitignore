@@ -12,6 +12,7 @@ __pycache__/
 .env
 .env.*
 !.env.example
+!ops/.env.backup.example
 
 # Bases de datos locales
 *.sqlite
@@ -27,3 +28,6 @@ desktop.ini
 
 # Muestras subidas en desarrollo (CHASKIPE_DATASET_DIR)
 data/
+ops/secrets/
+ops/backups/
+ops/targets.vps.yml

@@ -29,6 +29,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import auth, dataset, history, phrases, preferences, profile, recognition, signs
 from app.core.config import settings
+from app.observability import install_observability
 from app.services import store
 
 # Uvicorn solo configura sus propios loggers: sin esto los avisos de la app
@@ -56,6 +57,8 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    # La web puede leer el id de la peticion para reportar errores.
+    expose_headers=["X-Request-ID"],
 )
 
 
@@ -79,3 +82,5 @@ app.include_router(phrases.router, prefix=API_PREFIX)
 app.include_router(signs.router, prefix=API_PREFIX)
 app.include_router(recognition.router, prefix=API_PREFIX)
 app.include_router(dataset.router, prefix=API_PREFIX)
+
+install_observability(app)
